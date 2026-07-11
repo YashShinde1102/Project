@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+/* Dark mode driven by a .dark class on <html>, not OS preference,
+   so our toggle has full control. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Registry theme
+  ---------------
+  Cool stone paper + navy ink + a seal-maroon accent, in place of the
+  warm-cream / amber palette. Kept deliberately apart from the status
+  colors (amber/blue/emerald in Badges.js) so "brand" and "state" are
+  never the same hue.
+*/
+:root {
+  --bg: #eff1ee;
+  --surface: #ffffff;
+  --surface-sunken: #e7e9e4;
+  --border: #d9ddd6;
+  --text: #17242b;
+  --text-muted: #5c6b67;
+  --accent: #7a2432;
+  --accent-hover: #601c27;
+  --accent-tint: rgba(122, 36, 50, 0.08);
+}
+
+.dark {
+  --bg: #10161a;
+  --surface: #192126;
+  --surface-sunken: #0d1215;
+  --border: #2b3438;
+  --text: #e7ece9;
+  --text-muted: #93a19c;
+  --accent: #d17b86;
+  --accent-hover: #e0949e;
+  --accent-tint: rgba(209, 123, 134, 0.12);
+}
+
+@theme inline {
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-display: var(--font-spectral), Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  min-height: 100vh;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Reusable input style bound to theme */
+.input-field {
+  width: 100%;
+  padding: 0.6rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  color: var(--text);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input-field:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-tint);
+}
+.input-field::placeholder { color: var(--text-muted); }
+
+/* Primary button */
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  padding: 0.6rem 1.2rem;
+  border-radius: 0.35rem;
+  font-weight: 500;
+  transition: background 0.2s, transform 0.1s;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.6rem 1.2rem;
+  border-radius: 0.35rem;
+  font-weight: 500;
+  transition: border-color 0.2s, background 0.2s;
+}
+.btn-secondary:hover { border-color: var(--accent); }
+
+/* Card: a filed record, not a floating SaaS tile */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Ledger card: adds a colored spine on the leading edge, set via
+   the --spine custom property (defaults to the accent). Used for
+   complaints/notices so status reads at a glance from the left edge,
+   not just from a floating badge. */
+.card-ledger {
+  border-left: 3px solid var(--spine, var(--border));
+}
+
+/* Case reference id, small caps mono label */
+.case-id {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+/* Stamp-style status/priority tag: rectangular, bordered, uppercase —
+   reads like a printed label rather than a chat-bubble pill. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 0.2rem;
+  border: 1px solid transparent;
+  line-height: 1.4;
+}
+
+/* Utility classes bound to our theme variables */
+.bg-app { background: var(--bg); }
+.bg-surface { background: var(--surface); }
+.bg-sunken { background: var(--surface-sunken); }
+.border-app { border-color: var(--border); }
+.text-main { color: var(--text); }
+.text-muted { color: var(--text-muted); }
+.bg-accent { background: var(--accent); }
+.bg-accent:hover { background: var(--accent-hover); }
+.text-accent { color: var(--accent); }
+.border-accent { border-color: var(--accent); }
+.ring-accent:focus { outline: none; box-shadow: 0 0 0 2px var(--accent); }
+
+/* Top navigation loading bar */
+.route-loading-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  background: var(--accent);
+  z-index: 9999;
+  transition: width 0.3s ease;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fadeInUp 0.4s ease-out; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
